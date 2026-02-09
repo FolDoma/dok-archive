@@ -1,0 +1,28 @@
+import type { NextApiRequest, NextApiResponse } from 'next';
+import { getAllAlbums, getAllSharedLinks, init } from "@immich/sdk";
+
+export default async function handler(
+    req: NextApiRequest, res: NextApiResponse
+) {
+    try {
+        init({ baseUrl: "https://dok-photos.fdma.dev/api", apiKey: process.env.API_KEY || "" });
+
+        const sharedLinks = await getAllSharedLinks({});
+        const albums = await getAllAlbums({});
+
+        const links = [];
+        for (const link of sharedLinks) {
+            links.push({
+                title: link.album?.albumName,
+                previewImage: `https://dok-photos.fdma.dev/api/assets/${link.album?.albumThumbnailAssetId}/thumbnail?key=${link.key}`,
+                assetCount: albums.find(album => album.id === link.album?.id)?.assetCount,
+                url: `https://dok-photos.fdma.dev/s/${link.slug}`
+            });
+        }
+
+        res.status(200).json({ data: links });
+    } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Unknown error';
+        res.status(500).json({ error: message });
+    }
+}
