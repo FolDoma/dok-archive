@@ -9,13 +9,18 @@ import { SiImmich } from "react-icons/si";
 
 export default function Home() {
 
-	const [data, setData] = useState([]);
+	const [data, setData] = useState<{
+		title: string | undefined;
+		assetCount: number;
+		previewImage: string;
+		url: string;
+	}[]>([]);
 
 	useEffect(() => {
-		fetch('/api/fetchSheets')
+		fetch('/api/fetchShareLinks')
 			.then(res => res.json())
 			.then(json => {
-				const data = json.data.map((row: { url: string }) => row.url);
+				const data = json.data;
 				setData(data);
 			})
 			.catch(err => console.error(err));
@@ -25,15 +30,15 @@ export default function Home() {
 		<div className="h-dvh w-full flex flex-col items-center">
 			<div className='text-2xl font-semibold text-center py-6 flex space-x-4'>
 				<div>Jedlik DÖK arhív</div>
-				<a href='https://www.instagram.com/jedlikdok/' target='_blank' className='self-center'><SiInstagram className='w-6 h-6'/></a>
-				<a href='https://www.facebook.com/jedlik.dok/'target='_blank' className='self-center'><SiFacebook className='w-6 h-6'/></a>
-				<a href='https://dok-photos.fdma.dev/'target='_blank' className='self-center'><SiImmich className='w-6 h-6'/></a>
+				<a href='https://www.instagram.com/jedlikdok/' target='_blank' className='self-center'><SiInstagram className='w-6 h-6' /></a>
+				<a href='https://www.facebook.com/jedlik.dok/' target='_blank' className='self-center'><SiFacebook className='w-6 h-6' /></a>
+				<a href='https://dok-photos.fdma.dev/' target='_blank' className='self-center'><SiImmich className='w-6 h-6' /></a>
 			</div>
 			<ScrollShadow hideScrollBar className="pb-5">
 				<div className='flex flex-col space-y-2 self-center md:grid md:grid-cols-2 md:gap-2 md:space-y-0 md:w-screen p-2'>
 					{data.map((item, index) => (
 						<div className="max-w-lg w-full odd:md:justify-self-end" key={index} >
-							<AlbumPreview url={item} />
+							<AlbumPreview title={item.title} assetCount={item.assetCount} previewImage={item.previewImage} url={item.url} />
 						</div>
 					))}
 				</div>
