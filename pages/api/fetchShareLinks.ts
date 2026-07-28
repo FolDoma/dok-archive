@@ -12,10 +12,13 @@ export default async function handler(
 
         const links = [];
         for (const link of sharedLinks) {
+            const album = albums.find(album => album.id === link.album?.id);
+            if (album?.description === "!") continue;
+
             links.push({
                 title: link.album?.albumName,
                 previewImage: `https://dok-photos.fdma.dev/api/assets/${link.album?.albumThumbnailAssetId}/thumbnail?key=${link.key}`,
-                assetCount: albums.find(album => album.id === link.album?.id)?.assetCount,
+                assetCount: album?.assetCount,
                 url: `https://dok-photos.fdma.dev/s/${link.slug}`
             });
         }
