@@ -9,16 +9,23 @@ export default async function handler(
 
         const sharedLinks = await getAllSharedLinks({});
         const albums = await getAllAlbums({});
+        const albumsById = new Map(albums.map(album => [album.id, album]));
 
         const links = [];
         for (const link of sharedLinks) {
-            const album = albums.find(album => album.id === link.album?.id);
-            if (album?.description === "!") continue;
+            const sharedAlbum = link.album;
+            if (!sharedAlbum) continue;
+
+            const album = albumsById.get(sharedAlbum.id) ?? sharedAlbum;
+            if (
+                link.description?.trim() === "!" ||
+                album.description.trim() === "!"
+            ) continue;
 
             links.push({
-                title: link.album?.albumName,
-                previewImage: `https://dok-photos.fdma.dev/api/assets/${link.album?.albumThumbnailAssetId}/thumbnail?key=${link.key}`,
-                assetCount: album?.assetCount,
+                title: album.albumName,
+                previewImage: `https://dok-photos.fdma.dev/api/assets/${album.albumThumbnailAssetId}/thumbnail?key=${link.key}`,
+                assetCount: album.assetCount,
                 url: `https://dok-photos.fdma.dev/s/${link.slug}`
             });
         }
