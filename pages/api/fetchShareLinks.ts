@@ -26,11 +26,12 @@ export default async function handler(
                 title: album.albumName,
                 previewImage: `https://dok-photos.fdma.dev/api/assets/${album.albumThumbnailAssetId}/thumbnail?key=${link.key}`,
                 assetCount: album.assetCount,
-                url: `https://dok-photos.fdma.dev/s/${link.slug}`
+                url: `https://dok-photos.fdma.dev/s/${link.slug}`,
+                startDate: album?.startDate ? new Date(album.startDate) : new Date(0),
             });
         }
 
-        res.status(200).json({ data: links });
+        res.status(200).json({ data: links.toSorted((a, b) => b.startDate.getTime() - a.startDate.getTime()) });
     } catch (err: unknown) {
         const message = err instanceof Error ? err.message : 'Unknown error';
         res.status(500).json({ error: message });
